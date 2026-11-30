@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('홈 섹션: 경력 · 기술', () => {
   test.beforeEach(async ({ page }) => {

@@ -111,7 +111,7 @@ export async function getRecentCommits(
   try {
     const eventsUrl = `https://api.github.com/users/${username}/events/public?per_page=${count * 2}`;
     const response = await fetchWithAuth(eventsUrl, token);
-    const events = await response.json();
+    const events: GitHubEvent[] = await response.json();
 
     const pushEvents = events.filter(
       (

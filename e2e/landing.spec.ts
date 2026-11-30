@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { isMobileViewport, openNavIfMobile } from './helpers';
 
 test.describe('홈 (단일 페이지)', () => {
@@ -17,9 +17,11 @@ test.describe('홈 (단일 페이지)', () => {
   });
 
   test('모든 홈 섹션이 존재해야 함', async ({ page }) => {
-    for (const id of ['about', 'experience', 'skills', 'projects', 'contact']) {
+    for (const id of ['about', 'experience', 'skills', 'workflow', 'projects']) {
       await expect(page.locator(`section#${id}`)).toBeAttached();
     }
+    // 연락처는 About 섹션 안에 있다
+    await expect(page.locator('section#about section#contact')).toBeAttached();
     await expect(page.getByRole('heading', { name: '안녕하세요!' })).toBeVisible();
   });
 
@@ -27,7 +29,7 @@ test.describe('홈 (단일 페이지)', () => {
     const rows = page.locator('#projects article');
     expect(await rows.count()).toBeGreaterThan(0);
 
-    await page.getByRole('link', { name: /전체 프로젝트/ }).click();
+    await page.getByRole('link', { name: /나머지 프로젝트/ }).click();
     await expect(page).toHaveURL('/projects');
   });
 
@@ -42,9 +44,9 @@ test.describe('홈 (단일 페이지)', () => {
     test.skip(isMobileViewport(page), '사이드바는 데스크탑 전용');
 
     const sidebar = page.getByRole('complementary', { name: '사이드바' });
-    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.locator('#workflow').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await expect(sidebar).toBeInViewport();
-    await expect(sidebar.getByRole('link', { name: 'Contact' })).toHaveAttribute(
+    await expect(sidebar.getByRole('link', { name: 'Workflow' })).toHaveAttribute(
       'aria-current',
       'true'
     );

@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
-test.describe('홈 섹션: 연락처', () => {
+test.describe('홈 About 섹션: 연락처', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/#contact');
   });
@@ -27,7 +27,7 @@ test.describe('홈 섹션: 연락처', () => {
     expect(phone).toMatch(/^\d{3}-\d{4}-\d{4}$/);
   });
 
-  test('/contact 는 홈 Contact 섹션으로 리다이렉트되어야 함', async ({ page }) => {
+  test('/contact 는 About 안의 연락처로 리다이렉트되어야 함', async ({ page }) => {
     await page.goto('/contact');
     await expect(page).toHaveURL('/#contact');
   });

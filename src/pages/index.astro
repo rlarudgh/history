@@ -1,12 +1,12 @@
 ---
 import About from '../components/sections/About.astro';
-import Contact from '../components/sections/Contact.astro';
 import Experience from '../components/sections/Experience.astro';
 import GitHubActivity from '../components/sections/GitHubActivity.astro';
 import Hero from '../components/sections/Hero.astro';
 import Projects from '../components/sections/Projects.astro';
 import Skills from '../components/sections/Skills.astro';
 import Workflow from '../components/sections/Workflow.astro';
+import IntroSplash from '../components/ui/IntroSplash.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
@@ -14,12 +14,12 @@ import Layout from '../layouts/Layout.astro';
   title="김경호 | 포트폴리오"
   description="소프트웨어 엔지니어 김경호의 포트폴리오입니다. 경력, 기술 스택, 프로젝트와 연락처를 확인할 수 있습니다."
 >
+  <IntroSplash slot="overlay" />
   <Hero />
   <About />
   <Experience />
   <Skills />
+  <Workflow />
   <Projects />
   <GitHubActivity />
-  <Workflow />
-  <Contact />
 </Layout>

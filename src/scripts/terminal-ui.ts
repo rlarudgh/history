@@ -3,6 +3,8 @@
  * 각 인스턴스는 [data-terminal] 루트 단위로 독립적으로 마운트된다.
  */
 import { navigate } from 'astro:transitions/client';
+import { waitForIntroSplash } from './intro-splash';
+import { readSessionFlag, writeSessionFlag } from './session-flag';
 import {
   commonPrefix,
   complete,
@@ -22,22 +24,6 @@ const LINE_CLASS: Record<Line['kind'], string> = {
   accent: 'text-blue-400',
   link: 'text-slate-300 hover:text-blue-400 hover:underline underline-offset-4',
 };
-
-function readSessionFlag(key: string): boolean {
-  try {
-    return sessionStorage.getItem(key) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function writeSessionFlag(key: string): void {
-  try {
-    sessionStorage.setItem(key, 'true');
-  } catch {
-    // 저장소 접근 불가 시 무시
-  }
-}
 
 function parseIntro(value: string | undefined): string[] {
   try {
@@ -161,6 +147,10 @@ export function mountTerminal(root: HTMLElement, signal: AbortSignal): void {
   };
 
   const runIntro = async () => {
+    // 홈 스플래시가 재생 중이면 가려진 채로 타이핑이 끝나지 않도록 기다린다
+    await waitForIntroSplash(signal);
+    if (signal.aborted) return;
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     skipIntro = reducedMotion || readSessionFlag(introSeenKey);
 

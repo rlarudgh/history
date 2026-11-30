@@ -1,0 +1,137 @@
+---
+/**
+ * 홈 첫 진입 시 손글씨 "hi"가 그려지는 전체 화면 스플래시 (세션당 1번).
+ * 동작은 src/scripts/intro-splash.ts 참고.
+ */
+
+/** 손글씨 아래에 나오는 문구 */
+const SUBTITLE = 'welcome to my history';
+---
+
+<!--
+  파싱 전에 재생 여부를 정해 깜빡임을 막는다. 키는 intro-splash.ts의 INTRO_SPLASH_SEEN_KEY와 같아야 한다.
+  저장소 접근이 막히면 매번 재생되지 않도록 재생하지 않는다.
+-->
+<script is:inline>
+  (function () {
+    try {
+      if (sessionStorage.getItem('intro-splash-seen') === 'true') return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.documentElement.dataset.intro = 'play';
+    } catch (_) {
+      // 재생하지 않음
+    }
+  })();
+</script>
+
+<div
+  data-intro-splash
+  class="intro-splash fixed inset-0 z-100 flex-col items-center justify-center gap-6 bg-white dark:bg-slate-950"
+>
+  <svg
+    class="w-48 sm:w-64 h-auto text-slate-900 dark:text-slate-50"
+    viewBox="0 0 160 120"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <!-- h(올라가는 고리 → 내려와 아치) + i 몸통을 한 획으로 -->
+    <path
+      class="intro-stroke intro-stroke-word"
+      pathLength="1"
+      d="M14 96 C30 82 46 56 50 32 C53 14 40 10 37 28 C34 48 34 76 32 100 C38 80 48 66 60 68 C72 70 70 88 72 96 C74 104 84 104 92 92 C96 86 98 78 99 70 C99 84 98 96 104 100 C110 104 120 98 128 88"
+    ></path>
+    <!-- i 점 -->
+    <path class="intro-stroke intro-stroke-dot" pathLength="1" d="M100 50 L101 49"></path>
+  </svg>
+
+  <p class="intro-subtitle font-mono text-sm sm:text-base tracking-wide text-slate-500 dark:text-slate-400">
+    <span class="sr-only">hi, </span>{SUBTITLE}<span class="intro-cursor text-accent" aria-hidden="true">▌</span>
+  </p>
+
+  <button
+    type="button"
+    class="absolute top-5 right-5 sm:top-8 sm:right-8 font-mono text-xs tracking-widest uppercase text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-accent transition-colors"
+  >
+    건너뛰기
+  </button>
+</div>
+
+<script>
+  import { initIntroSplash } from '../../scripts/intro-splash';
+
+  document.addEventListener('astro:page-load', initIntroSplash);
+</script>
+
+<style>
+  /* 재생할 때만 보인다 (JS 비활성·이미 본 세션에서는 렌더링만 되고 표시되지 않음) */
+  .intro-splash {
+    display: none;
+  }
+
+  :global(html[data-intro='play']) .intro-splash {
+    display: flex;
+    /* 2.7s 뒤 자동 퇴장 — JS 없이도 끝난다 */
+    animation: intro-splash-out 0.5s ease-in 2.7s forwards;
+  }
+
+  :global(html[data-intro='play']) .intro-splash.is-skipped {
+    animation: intro-splash-out 0.25s ease-in forwards;
+  }
+
+  .intro-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .intro-stroke-word {
+    animation: intro-splash-draw 1.2s cubic-bezier(0.55, 0.1, 0.35, 1) 0.15s forwards;
+  }
+
+  .intro-stroke-dot {
+    animation: intro-splash-draw 0.15s ease-out 1.35s forwards;
+  }
+
+  .intro-subtitle {
+    opacity: 0;
+    animation: intro-splash-fade-up 0.5s ease-out 1.45s forwards;
+  }
+
+  .intro-cursor {
+    margin-left: 0.15em;
+    animation: intro-splash-blink 1s step-end infinite;
+  }
+
+  @keyframes intro-splash-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes intro-splash-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes intro-splash-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes intro-splash-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>

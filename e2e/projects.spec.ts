@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('Projects 페이지', () => {
   test.beforeEach(async ({ page }) => {

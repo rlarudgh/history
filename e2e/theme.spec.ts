@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { isMobileViewport, openNavIfMobile } from './helpers';
 
 test.describe('다크모드 기능', () => {
@@ -99,9 +99,9 @@ test.describe('다크모드 기능', () => {
     await expect(page).toHaveURL(/\/projects\/.+/);
     await expect(htmlElement).toHaveClass(/dark/);
 
-    // 홈 Contact 섹션으로 이동
-    await page.getByRole('link', { name: 'Contact' }).click();
-    await expect(page).toHaveURL('/#contact');
+    // 홈 About 섹션으로 이동
+    await page.getByRole('link', { name: 'About' }).click();
+    await expect(page).toHaveURL('/#about');
     await expect(htmlElement).toHaveClass(/dark/);
 
     // 홈으로 돌아오기
