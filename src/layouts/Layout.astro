@@ -101,6 +101,9 @@ const jsonLd = {
       본문으로 건너뛰기
     </a>
 
+    {/* 전체 화면 오버레이용 슬롯: <main>의 view transition이 만드는 쌓임 맥락 밖에 렌더링해야 헤더 위를 덮는다 */}
+    <slot name="overlay" />
+
     <div class="lg:flex">
       <Sidebar />
       <div class="flex-1 min-w-0">

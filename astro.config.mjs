@@ -35,11 +35,6 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
-    resolve: {
-      tsconfig: {
-        configFile: true,
-      },
-    },
     define: {
       'import.meta.env.GITHUB_USERNAME': JSON.stringify(process.env.GITHUB_USERNAME || 'rlarudgh'),
     },

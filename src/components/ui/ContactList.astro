@@ -1,6 +1,6 @@
 ---
+/** About 섹션 안의 연락처 블록. id="contact"는 /contact 리다이렉트와 터미널 contact 명령의 이동 대상이다. */
 import { socials } from '../../data/socials';
-import SectionHeader from '../ui/SectionHeader.astro';
 
 const copyItems = [
   { label: 'Email', value: socials.email, href: `mailto:${socials.email}` },
@@ -13,12 +13,13 @@ const linkItems = [
 ];
 ---
 
-<section id="contact" aria-labelledby="contact-heading" class="pt-24" data-aos="fade-up">
-  <SectionHeader label="06 / Contact" title="연락처" id="contact-heading">
-    <p class="mt-4 text-slate-600 dark:text-slate-400">
-      새로운 프로젝트나 협업 제안이 있으시면 편하게 연락주세요.
-    </p>
-  </SectionHeader>
+<section id="contact" aria-labelledby="contact-heading" class="mt-12 scroll-mt-24">
+  <h3 id="contact-heading" class="font-mono text-xs tracking-widest uppercase text-slate-500 dark:text-slate-400">
+    연락처
+  </h3>
+  <p class="mt-2 mb-4 text-slate-600 dark:text-slate-400">
+    새로운 프로젝트나 협업 제안이 있으시면 편하게 연락주세요.
+  </p>
 
   <ul class="border-t border-slate-200 dark:border-slate-800">
     {

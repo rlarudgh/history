@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './fixtures';
 
 /** 인트로를 건너뛰고 입력 가능한 상태로 만든 뒤 입력창을 반환 */
 async function readyTerminal(page: Page) {

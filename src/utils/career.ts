@@ -15,16 +15,15 @@ const parseYearMonth = (value: string): number | null => {
 export const calculateCareerYears = (now: Date = new Date()): number => {
   const nowIndex = now.getFullYear() * 12 + now.getMonth();
 
+  // 회사 경력만 골라 [시작, 종료] 구간으로 변환 (형식이 잘못된 항목은 제외)
   const intervals = experiences
-    .filter((exp) => exp.type === 'work')
-    .map((exp) => {
-      const [startRaw, endRaw] = exp.period.split('~');
-      const start = parseYearMonth(startRaw ?? '');
-      if (start === null) return null;
-      const parsedEnd = endRaw ? parseYearMonth(endRaw) : null;
-      return { start, end: parsedEnd ?? nowIndex };
+    .flatMap(({ type, period }) => {
+      if (type !== 'work') return [];
+      const [startRaw = '', endRaw = ''] = period.split('~');
+      const start = parseYearMonth(startRaw);
+      if (start === null) return [];
+      return [{ start, end: parseYearMonth(endRaw) ?? nowIndex }];
     })
-    .filter((v): v is { start: number; end: number } => v !== null)
     .sort((a, b) => a.start - b.start);
 
   // 겹치는 구간 병합 후 개월 수 합산

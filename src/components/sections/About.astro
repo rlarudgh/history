@@ -1,6 +1,7 @@
 ---
 import { experiences } from '../../data/experiences';
 import { profile } from '../../data/profile';
+import ContactList from '../ui/ContactList.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 
 const workCount = experiences.filter((e) => e.type === 'work').length;
@@ -30,4 +31,6 @@ const facts = [
       ))
     }
   </dl>
+
+  <ContactList />
 </section>
