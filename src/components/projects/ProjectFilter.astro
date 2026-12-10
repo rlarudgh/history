@@ -1,65 +1,73 @@
 ---
+import type { TechOption } from '../../scripts/project-filter';
+
 interface Props {
   categories: string[];
-  techStack: string[];
-  hashtags: string[];
+  /** 추천 순서대로 정렬된 기술 목록 (호출부에서 사용 빈도순 정렬) */
+  techOptions: TechOption[];
 }
 
-const { categories, techStack } = Astro.props;
+const { categories, techOptions } = Astro.props;
 ---
 
-<div class="space-y-6">
+<div class="space-y-6" data-project-filters>
   <!-- 카테고리 필터 -->
   <div>
     <h2 class="mb-3 font-mono text-xs tracking-widest uppercase text-slate-500 dark:text-slate-400">
       카테고리
     </h2>
-    <div class="flex flex-wrap gap-2" id="category-filters">
-      <button
-        class="filter-btn active"
-        data-filter-type="category"
-        data-filter-value="all"
-        aria-pressed="false"
-      >
+    <div class="flex flex-wrap gap-2" id="category-filters" data-filter-group="category">
+      <button type="button" class="filter-btn" data-filter-value="all" aria-pressed="true">
         전체
       </button>
       {categories.map((cat) => (
-        <button
-          class="filter-btn"
-          data-filter-type="category"
-          data-filter-value={cat}
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-filter-value={cat} aria-pressed="false">
           {cat}
         </button>
       ))}
     </div>
   </div>
 
-  <!-- 기술 스택 필터 -->
+  <!-- 기술 스택 검색 (추천 목록은 선택한 카테고리 기준) -->
   <div>
-    <h2 class="mb-3 font-mono text-xs tracking-widest uppercase text-slate-500 dark:text-slate-400">
+    <h2
+      id="tech-filter-heading"
+      class="mb-3 font-mono text-xs tracking-widest uppercase text-slate-500 dark:text-slate-400"
+    >
       기술 스택
     </h2>
-    <div class="flex flex-wrap gap-2" id="techstack-filters">
-      <button
-        class="filter-btn active"
-        data-filter-type="techstack"
-        data-filter-value="all"
-        aria-pressed="false"
-      >
-        전체
-      </button>
-      {techStack.slice(0, 12).map((tech) => (
-        <button
-          class="filter-btn"
-          data-filter-type="techstack"
-          data-filter-value={tech}
-          aria-pressed="false"
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative w-full sm:w-72" data-tech-combobox data-tech-options={JSON.stringify(techOptions)}>
+        <input
+          id="tech-search"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="tech-listbox"
+          aria-label="기술 스택 검색"
+          placeholder="기술 검색 (예: React, Flutter)"
+          class="w-full px-3 py-2 text-sm bg-transparent border rounded-md border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-slate-50 transition-colors"
+        />
+        <ul
+          id="tech-listbox"
+          role="listbox"
+          aria-labelledby="tech-filter-heading"
+          class="hidden absolute z-20 left-0 right-0 mt-1 max-h-64 overflow-auto py-1 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg"
         >
-          {tech}
-        </button>
-      ))}
+        </ul>
+      </div>
+      <button
+        type="button"
+        id="tech-selected"
+        class="filter-btn hidden"
+        aria-pressed="true"
+        aria-label="기술 스택 필터 해제"
+      >
+        <span data-tech-selected-label></span>
+        <span aria-hidden="true" class="ml-1">×</span>
+      </button>
     </div>
   </div>
 </div>
@@ -83,7 +91,6 @@ const { categories, techStack } = Astro.props;
     color: var(--color-slate-900);
   }
 
-  .filter-btn.active,
   .filter-btn[aria-pressed="true"] {
     background-color: var(--color-slate-900);
     border-color: var(--color-slate-900);
@@ -100,67 +107,42 @@ const { categories, techStack } = Astro.props;
     color: var(--color-slate-50);
   }
 
-  :global(.dark) .filter-btn.active,
   :global(.dark) .filter-btn[aria-pressed="true"] {
     background-color: var(--color-slate-50);
     border-color: var(--color-slate-50);
     color: var(--color-slate-900);
   }
+
+  /* 기술 추천 목록 항목 (스크립트가 렌더링하므로 :global) */
+  #tech-listbox :global([role="option"]) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-slate-700);
+    cursor: pointer;
+  }
+
+  #tech-listbox :global([role="option"][aria-selected="true"]),
+  #tech-listbox :global([role="option"]:hover) {
+    background-color: var(--color-slate-100);
+    color: var(--color-slate-900);
+  }
+
+  :global(.dark) #tech-listbox :global([role="option"]) {
+    color: var(--color-slate-300);
+  }
+
+  :global(.dark) #tech-listbox :global([role="option"][aria-selected="true"]),
+  :global(.dark) #tech-listbox :global([role="option"]:hover) {
+    background-color: var(--color-slate-800);
+    color: var(--color-slate-50);
+  }
 </style>
 
 <script>
-  // 필터 버튼 클릭 이벤트 처리
-  const categoryFilters = document.getElementById('category-filters');
-  const techstackFilters = document.getElementById('techstack-filters');
+  import { initProjectFilters } from '../../scripts/project-filter';
 
-  if (!categoryFilters || !techstackFilters) {
-    // Early exit without return statement
-  } else {
-    let currentCategory = 'all';
-    let currentTechStack = 'all';
-
-    function setupFilters(container: HTMLElement, type: string) {
-      const buttons = container.querySelectorAll('.filter-btn');
-
-      buttons.forEach((button) => {
-        button.addEventListener('click', () => {
-          const btnElement = button as HTMLElement;
-          const value = btnElement.dataset.filterValue || 'all';
-
-          // 활성 상태 업데이트
-          buttons.forEach((b) => {
-            (b as HTMLElement).classList.remove('active');
-            b.setAttribute('aria-pressed', 'false');
-          });
-          btnElement.classList.add('active');
-          btnElement.setAttribute('aria-pressed', 'true');
-
-          // 필터 상태 업데이트
-          if (type === 'category') {
-            currentCategory = value;
-          } else if (type === 'techstack') {
-            currentTechStack = value;
-          }
-
-          // 필터 변경 이벤트 발송
-          const filters: { type: string; value: string }[] = [];
-          if (currentCategory !== 'all') {
-            filters.push({ type: 'category', value: currentCategory });
-          }
-          if (currentTechStack !== 'all') {
-            filters.push({ type: 'techstack', value: currentTechStack });
-          }
-
-          document.dispatchEvent(
-            new CustomEvent('filter-change', {
-              detail: { filters },
-            }),
-          );
-        });
-      });
-    }
-
-    setupFilters(categoryFilters, 'category');
-    setupFilters(techstackFilters, 'techstack');
-  }
+  document.addEventListener('astro:page-load', initProjectFilters);
 </script>

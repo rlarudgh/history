@@ -5,14 +5,26 @@ import ProjectSearch from '../../components/projects/ProjectSearch.astro';
 import ProjectRow from '../../components/ui/ProjectRow.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Layout from '../../layouts/Layout.astro';
+import type { TechOption } from '../../scripts/project-filter';
 
 const allProjects = await getCollection('projects');
 const sortedProjects = allProjects.sort((a, b) => a.data.order - b.data.order);
 
 // 모든 고유 필터 옵션 추출
 const allCategories = [...new Set(allProjects.map((p) => p.data.category))];
-const allTechStack = [...new Set(allProjects.flatMap((p) => p.data.techStack))];
-const allHashtags = [...new Set(allProjects.flatMap((p) => p.data.hashtags))];
+// 기술 검색 추천 목록: 기술별 전체 사용 수 + 카테고리별 사용 수
+const techMap = new Map<string, TechOption>();
+for (const { data } of allProjects) {
+  for (const name of data.techStack) {
+    const option = techMap.get(name) ?? { name, count: 0, byCategory: {} };
+    option.count++;
+    option.byCategory[data.category] = (option.byCategory[data.category] ?? 0) + 1;
+    techMap.set(name, option);
+  }
+}
+const techOptions = [...techMap.values()].sort(
+  (a, b) => b.count - a.count || a.name.localeCompare(b.name)
+);
 ---
 
 <Layout title="프로젝트 | 김경호 포트폴리오" description="김경호가 참여한 전체 프로젝트 목록입니다.">
@@ -24,7 +36,7 @@ const allHashtags = [...new Set(allProjects.flatMap((p) => p.data.hashtags))];
 
   <div class="mb-10 space-y-8">
     <ProjectSearch />
-    <ProjectFilter categories={allCategories} techStack={allTechStack} hashtags={allHashtags} />
+    <ProjectFilter categories={allCategories} techOptions={techOptions} />
   </div>
 
   <div id="projects-grid" class="border-t border-slate-200 dark:border-slate-800">
