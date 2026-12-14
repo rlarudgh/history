@@ -33,7 +33,12 @@ const meta = [
 ];
 ---
 
-<Layout title={`${data.title} | 프로젝트`} description={data.shortDesc}>
+<Layout
+  title={`${data.title} | 프로젝트`}
+  description={data.shortDesc}
+  image={data.coverImage}
+  type="article"
+>
   <article>
     <a
       href="/projects"
