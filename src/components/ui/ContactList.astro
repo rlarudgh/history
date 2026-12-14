@@ -2,10 +2,7 @@
 /** About 섹션 안의 연락처 블록. id="contact"는 /contact 리다이렉트와 터미널 contact 명령의 이동 대상이다. */
 import { socials } from '../../data/socials';
 
-const copyItems = [
-  { label: 'Email', value: socials.email, href: `mailto:${socials.email}` },
-  { label: 'Phone', value: socials.phone, href: `tel:${socials.phone.replaceAll('-', '')}` },
-];
+const copyItems = [{ label: 'Email', value: socials.email, href: `mailto:${socials.email}` }];
 
 const linkItems = [
   { label: 'GitHub', value: socials.github.display, href: socials.github.url },

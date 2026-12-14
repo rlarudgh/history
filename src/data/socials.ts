@@ -6,7 +6,6 @@ export interface SocialLink {
 
 export const socials = {
   email: 'kimkh05.dev@gmail.com',
-  phone: '010-3312-5024',
   github: {
     name: 'GitHub',
     url: 'https://github.com/rlarudgh',

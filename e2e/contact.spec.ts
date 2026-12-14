@@ -9,8 +9,8 @@ test.describe('홈 About 섹션: 연락처', () => {
     const section = page.locator('section#contact');
     await expect(section.getByRole('heading', { name: '연락처', exact: true })).toBeVisible();
 
-    const links = section.locator('a[href^="mailto:"], a[href^="tel:"], a[href^="https://"]');
-    expect(await links.count()).toBeGreaterThanOrEqual(4);
+    const links = section.locator('a[href^="mailto:"], a[href^="https://"]');
+    expect(await links.count()).toBeGreaterThanOrEqual(3);
   });
 
   test('이메일 복사 버튼이 정상적이어야 함', async ({ page }) => {
@@ -20,11 +20,9 @@ test.describe('홈 About 섹션: 연락처', () => {
     expect(email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   });
 
-  test('전화번호 복사 버튼이 정상적이어야 함', async ({ page }) => {
-    const phoneBtn = page.locator('button[data-copy]').nth(1);
-    await expect(phoneBtn).toBeVisible();
-    const phone = await phoneBtn.getAttribute('data-copy');
-    expect(phone).toMatch(/^\d{3}-\d{4}-\d{4}$/);
+  test('전화번호가 공개되지 않아야 함', async ({ page }) => {
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(/01\d-\d{3,4}-\d{4}/);
   });
 
   test('/contact 는 About 안의 연락처로 리다이렉트되어야 함', async ({ page }) => {
